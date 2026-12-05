@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resultados de la encuesta</title>
+<style>
+  :root{
+    color-scheme:light;
+    --bg:#f4f5f7; --card:#fff; --ink:#191919; --muted:#666; --line:#e4e6ea; --soft:#f7f8fa;
+    --hdr:#1d2330; --hdr-ink:#fff; --hdr-muted:#b8bfcc; --hdr-btn:#2c3446; --hdr-line:#3b4459;
+    --accent:#257de0; --seq:37,125,224;
+    --warn-bg:#fff4d6; --warn:#7a5200; --err-bg:#fde8e8; --err:#7a1d1d; --info-bg:#e8f0fe; --info:#1d3a7a;
+    --up:#1757ac; --down:#b3262a;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      color-scheme:dark;
+      --bg:#111317; --card:#191b20; --ink:#efefef; --muted:#9c9c9c; --line:#2c3038; --soft:#20232a;
+      --hdr:#0b0d10; --hdr-btn:#20242c; --hdr-line:#333845;
+      --accent:#338ced; --seq:51,140,237;
+      --warn-bg:#3a2f0e; --warn:#f2c25a; --err-bg:#3d1a1a; --err:#f3a5a5; --info-bg:#16233d; --info:#a9c4f5;
+      --up:#6aabf1; --down:#eb6263;
+    }
+  }
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#111317; --card:#191b20; --ink:#efefef; --muted:#9c9c9c; --line:#2c3038; --soft:#20232a;
+    --hdr:#0b0d10; --hdr-btn:#20242c; --hdr-line:#333845;
+    --accent:#338ced; --seq:51,140,237;
+    --warn-bg:#3a2f0e; --warn:#f2c25a; --err-bg:#3d1a1a; --err:#f3a5a5; --info-bg:#16233d; --info:#a9c4f5;
+    --up:#6aabf1; --down:#eb6263;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:var(--hdr);color:var(--hdr-ink);padding:14px 24px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  header h1{font-size:19px;margin:0;font-weight:600}
+  header .sub{color:var(--hdr-muted);font-size:12.5px}
+  header .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--hdr-muted)}
+  button,select,.btn{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
+  header button,header .btn{background:var(--hdr-btn);color:#fff;border-color:var(--hdr-line);text-decoration:none}
+  button:hover{filter:brightness(1.08)}
+  .bar-f{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 24px}
+  .bar-f .in{max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+  .bar-f label{font-size:12px;color:var(--muted);display:inline-flex;gap:6px;align-items:center}
+  .bar-f select{max-width:220px}
+  .bar-f .clear{border:0;background:none;color:var(--accent);padding:4px}
+  .tabs{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-right:6px}
+  .tabs button{border:0;border-radius:0;padding:6px 14px;font-weight:600}
+  .tabs button.on{background:var(--ink);color:var(--bg)}
+  .fcount{font-size:12.5px;color:var(--muted);margin-left:auto}
+  main{max-width:1320px;margin:0 auto;padding:18px 24px 48px}
+  .msg{padding:11px 15px;border-radius:8px;margin-bottom:14px}
+  .msg.err{background:var(--err-bg);color:var(--err)}
+  .msg.info{background:var(--info-bg);color:var(--info)}
+  .msg.warn{background:var(--warn-bg);color:var(--warn)}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 15px}
+  .kpi .lbl{color:var(--muted);font-size:12px;line-height:1.3;min-height:31px}
+  .kpi .val{font-size:28px;font-weight:650;font-variant-numeric:tabular-nums;margin-top:2px}
+  .kpi .n{color:var(--muted);font-size:11.5px}
+  h2.sec{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:22px 0 10px;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .card.wide{grid-column:1/-1}
+  .card h3{margin:0;font-size:14.5px;font-weight:600;line-height:1.35}
+  .card .hd{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;margin-bottom:2px}
+  .card .meta{color:var(--muted);font-size:12px;margin-bottom:10px}
+  .xbtn{flex:none;font-size:12px;padding:3px 9px;color:var(--accent)}
+  .br{display:grid;grid-template-columns:minmax(120px,38%) 1fr 46px 30px;gap:8px;align-items:center;padding:3px 0;font-size:13px}
+  .br .bl{line-height:1.25}
+  .br .bt{height:14px;position:relative}
+  .br .bt i{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;min-width:2px}
+  .br .bv{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+  .br .bn{text-align:right;color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums}
+  .br:hover{background:var(--soft)}
+  .stk{display:flex;height:24px;gap:2px;border-radius:4px;overflow:hidden}
+  .stk i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:600;min-width:0;overflow:hidden;white-space:nowrap}
+  .srow{display:grid;grid-template-columns:minmax(110px,30%) 1fr 40px;gap:10px;align-items:center;padding:4px 0;font-size:13px}
+  .srow .n{color:var(--muted);font-size:11.5px;text-align:right}
+  .srow.tot{border-top:1px solid var(--line);margin-top:4px;padding-top:8px;font-weight:600}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--ink);margin:4px 0 10px}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend b{width:11px;height:11px;border-radius:3px;display:inline-block}
+  .ctrl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin-bottom:14px}
+  .ctrl label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+  .ctrl select{max-width:420px}
+  .tw{overflow-x:auto}
+  table.xt{border-collapse:separate;border-spacing:2px;font-variant-numeric:tabular-nums;font-size:13px;min-width:100%}
+  table.xt th{font-size:12px;font-weight:600;color:var(--muted);padding:6px 8px;vertical-align:bottom;text-align:center;max-width:150px}
+  table.xt th.l,table.xt td.l{text-align:left}
+  table.xt td{padding:6px 8px;text-align:center;border-radius:4px;white-space:nowrap}
+  table.xt td.l{white-space:normal;min-width:160px;max-width:300px}
+  table.xt td .c{font-size:10.5px;opacity:.75;display:block}
+  table.xt tr.base td{color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
+  table.xt .tc{border-left:2px solid var(--line)}
+  .sig{font-size:10px;margin-left:2px}
+  .sig.up{color:var(--up)} .sig.down{color:var(--down)}
+  td.hi .sig{color:inherit}
+  .small{color:var(--muted);font-size:12px}
+  .test{margin:12px 0 4px;font-size:13px}
+  .lown{opacity:.6}
+  #tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 9px;border-radius:6px;font-size:12px;white-space:pre-line;max-width:320px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+  @media (max-width:640px){
+    header,.bar-f,main{padding-left:16px;padding-right:16px}
+    .grid{grid-template-columns:1fr}
+    .br{grid-template-columns:minmax(100px,42%) 1fr 42px 26px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Encuesta – resultados parciales</h1>
+    <div class="sub" id="status">Cargando datos…</div>
+  </div>
+  <div class="actions">
+    <label><input type="checkbox" id="auto" checked> Actualizar cada 3 min</label>
+    <button id="theme" title="Cambiar fondo: automático (según el sistema) / claro / oscuro">◐ Automático</button>
+    <button id="reload">↻ Actualizar</button>
+    <a class="btn" id="sheetlink" target="_blank" rel="noopener">Abrir planilla</a>
+  </div>
+</header>
+
+<div class="bar-f"><div class="in">
+  <div class="tabs"><button data-tab="res" class="on">Resultados</button><button data-tab="x">Cruces</button></div>
+  <span id="filters"></span>
+  <label title="Agrupa las escalas Muy buena…Muy mala en Buena / Regular / Mala">
+    <input type="checkbox" id="grouped"> Agrupar escalas</label>
+  <button class="clear" id="clear" hidden>Quitar filtros</button>
+  <span class="fcount" id="fcount"></span>
+</div></div>
+
+<main>
+  <div id="msg"></div>
+  <div id="pane-res"></div>
+  <div id="pane-x" hidden></div>
+</main>
+<div id="tip" hidden></div>
+
+<script>
+/* ================= Configuración ================= */
+const qs = new URLSearchParams(location.search);
+const SHEET_ID  = qs.get('id')  || '1jbIL0-WMhGULRQNE_WHVKYDq0MeH2tMhLRP39JSH1V4';
+const SHEET_GID = qs.get('gid') || '';           // vacío = primera hoja
+const AUTO_MS   = 180000;
+const LOW_N     = 30;                              // por debajo, el % se marca como "n chico"
+
+// Paleta de los gráficos: se recalcula al cambiar entre fondo claro y oscuro
+const OS_DARK = matchMedia('(prefers-color-scheme: dark)');
+let PAL, OTHER, NSC, DIV;
+function applyPalette(){
+  const t = document.documentElement.dataset.theme;
+  const dark = t === 'dark' || (t !== 'light' && OS_DARK.matches);
+  PAL = dark
+    ? ['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23','#9887ef','#eb6263']
+    : ['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647'];
+  OTHER = dark ? '#5c5c5c' : '#b5b5b5';
+  NSC   = dark ? '#4a4a4a' : '#cfcfcf';
+  // divergente: azul (positivo) – gris – rojo (negativo)
+  DIV = {'2':'#1757ac','1.5':'#2370cd','1':'#519ced','0.5':'#9dc8f7','0':dark?'#6e6e6e':'#c4c4c4',
+         '-0.5':'#f4abab','-1':'#e0484a','-1.5':'#cf3a3c','-2':'#a82225'};
+}
+applyPalette();
+const ORD = ['#1757ac','#519ced','#9dc8f7','#d6e8fc','#eef5fe'];
+
+document.getElementById('sheetlink').href = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit`;
+
+/* ================= Utilidades ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+const keyOf = s => norm(s).replace(/escencial/g,'esencial').replace(/viritual/g,'virtual').replace(/[^a-z0-9]/g,'');
+const codeOf = s => { const m = String(s).trim().match(/^(\d+)\s*[-)]/); return m ? +m[1] : null; };
+const fixText = s => s.replace(/escenciales/gi,'esenciales').replace(/viritual/gi,'virtual');
+const pretty = s => { const t = String(s).trim().replace(/^\d+\s*[-)]\s*/,''); return fixText(t.charAt(0).toUpperCase()+t.slice(1)); };
+const cleanLabel = l => fixText(String(l).replace(/\s+/g,' ').trim().replace(/^(\d+)\s*[-)]\s*/,'$1. '));
+const pctTxt = (x, d=0) => isFinite(x) ? (x*100).toFixed(d).replace('.',',')+'%' : '–';
+const isNS = k => /^(nsnc|nsno|ns|nc|nosabe|noresponde)/.test(k.replace(/^\d+/,''));
+function scaleScore(k){
+  const s = k.replace(/^\d+/,'');
+  if (/^muybuen[ao]$/.test(s)) return 2;
+  if (/^buen[ao]$/.test(s)) return 1;
+  if (/^muymal[ao]$/.test(s)) return -2;
+  if (/^mal[ao]$/.test(s)) return -1;
+  if (s.startsWith('regular')) return /buen/.test(s) ? .5 : /mal/.test(s) ? -.5 : 0;
+  return null;
+}
+function lum(hex){ const n=parseInt(hex.slice(1),16); const c=[n>>16,(n>>8)&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4}); return .2126*c[0]+.7152*c[1]+.0722*c[2]; }
+const inkOn = hex => lum(hex) > .36 ? '#191919' : '#ffffff';
+
+const ORDINALS = [
+  ['primari','secundari','terciari','universitari','posgrad'],
+  ['mas','lomismo','menosrecorteconsumos','menosrecortetambien'],
+];
+
+/* ================= Estado ================= */
+const S = { vars:[], byId:{}, grids:[], n:0, filters:{}, grouped:false, tab:'res',
+            xa:null, xb:null, pct:'col', lastTs:null, loadedAt:null };
+
+/* ================= Construcción de variables ================= */
+function orderCats(cats, fixed){
+  const main = cats.filter(c => !isNS(c.key));
+  const sub = c => /buen/.test(c.key) ? 0 : /mal/.test(c.key) ? 2 : 1;
+  let cmp;
+  if (fixed) cmp = (a,b) => fixed.indexOf(a.key) - fixed.indexOf(b.key);
+  else if (main.length && main.every(c => c.code != null)) cmp = (a,b) => a.code-b.code || sub(a)-sub(b);
+  else if (main.length && main.every(c => /\d/.test(c.label))) cmp = (a,b) => a.label.localeCompare(b.label,'es',{numeric:true});
+  else {
+    const ol = ORDINALS.find(L => main.every(c => L.some(o => c.key.startsWith(o))));
+    if (ol) { const ix = c => ol.findIndex(o => c.key.startsWith(o)); cmp = (a,b) => ix(a)-ix(b); }
+    else cmp = (a,b) => (/^otr/.test(a.key)-/^otr/.test(b.key)) || b.n-a.n;
+  }
+  cats.sort((a,b) => (isNS(a.key)-isNS(b.key)) || cmp(a,b));
+  return cats;
+}
+
+function finalize(v, rawsPerRow, fixedOrder){
+  const cnt = new Map();
+  rawsPerRow.flat().forEach(raw => {
+    const k = keyOf(raw); if (!k) return;
+    if (!cnt.has(k)) cnt.set(k, new Map());
+    const m = cnt.get(k); m.set(raw, (m.get(raw)||0)+1);
+  });
+  // una opción escrita sin código ("Pedidos ya") se une a la codificada ("6) PedidosYa")
+  const keys = [...cnt.keys()], alias = {};
+  keys.forEach(k => { if (/^\d/.test(k)) return;
+    const t = keys.find(k2 => /^\d/.test(k2) && k2.replace(/^\d+/,'') === k); if (t) alias[k] = t; });
+  const canon = raw => { const k = keyOf(raw); return alias[k] || k; };
+  v.raw = rawsPerRow.map(a => [...new Set(a.map(canon).filter(Boolean))]);
+  const cm = new Map();
+  for (const [k,m] of cnt){ const ck = alias[k]||k;
+    if (!cm.has(ck)) cm.set(ck, new Map());
+    for (const [raw,n] of m) cm.get(ck).set(raw, (cm.get(ck).get(raw)||0)+n); }
+  v.cats = [...cm.entries()].map(([key,m]) => {
+    const best = [...m.entries()].sort((a,b) => (codeOf(b[0])!=null)-(codeOf(a[0])!=null) || b[1]-a[1])[0][0];
+    return { key, label: pretty(best), code: codeOf(best), n: [...m.values()].reduce((a,b)=>a+b,0) };
+  });
+  orderCats(v.cats, fixedOrder && fixedOrder.map(keyOf));
+  const scored = v.cats.filter(c => !isNS(c.key));
+  v.cats.forEach(c => c.score = isNS(c.key) ? 'ns' : scaleScore(c.key));
+  v.scale = scored.length >= 3 && scored.every(c => c.score != null);
+  v.byKey = Object.fromEntries(v.cats.map(c => [c.key,c]));
+  return v;
+}
+const newVar = (id, label, kind) => ({ id, label: cleanLabel(label), kind });
+
+function buildVars(labels, types, rows){
+  const L = labels.map(norm);
+  const vars = [], grids = [];
+  const iTs = L.findIndex(l => /marca temporal|timestamp/.test(l));
+  const iAge = L.findIndex(l => /\bedad\b/.test(l));
+  const gridRe = /^(.*?)\s*\[(.+?)\]\s*$/;
+  for (let i = 0; i < labels.length; i++){
+    if (i === iTs || !labels[i]) continue;
+    const m = labels[i].match(gridRe);
+    if (m){
+      const stem = m[1].trim(), items = [];
+      let j = i;
+      while (j < labels.length){ const mm = labels[j].match(gridRe); if (!mm || mm[1].trim() !== stem) break; items.push({i:j, item:mm[2].trim()}); j++; }
+      const siNo = items.every(it => rows.every(r => r[it.i]==null || /^(si|sí|no|x)$/i.test(r[it.i])));
+      if (siNo){
+        const v = newVar('m'+i, stem, 'multi'); v.checklist = true;
+        finalize(v, rows.map(r => items.filter(it => /^(s|x)/i.test(r[it.i]||'')).map(it => it.item)), items.map(it=>it.item));
+        vars.push(v);
+        const noIt = items.find(it => /^no tiene/i.test(norm(it.item)));
+        if (noIt){
+          const nsIt = items.find(it => /^ns/.test(keyOf(it.item)));
+          const others = items.filter(it => it !== noIt && it !== nsIt);
+          const d = newVar('d'+i, stem.replace(/¿\s*con qui[eé]n\s*\?/i,'').trim()+' (sí / no)', 'single');
+          finalize(d, rows.map(r => {
+            if (others.some(it => /^(s|x)/i.test(r[it.i]||''))) return ['Sí'];
+            if (/^(s|x)/i.test(r[noIt.i]||'')) return ['No'];
+            if (nsIt && /^(s|x)/i.test(r[nsIt.i]||'')) return ['NS / NC'];
+            return [];
+          }), ['Sí','No','NS / NC']);
+          d.derived = true; vars.push(d);
+        }
+      } else {
+        const g = { id:'g'+i, label: cleanLabel(stem), items:[] };
+        items.forEach(it => { const v = newVar('c'+it.i, stem+' — '+it.item, 'single');
+          finalize(v, rows.map(r => r[it.i]==null ? [] : [String(r[it.i])]));
+          v.grid = g; v.itemLabel = pretty(it.item.replace(/^[a-z]\)\s*/i,'')); g.items.push(v); vars.push(v); });
+        grids.push(g);
+      }
+      i = j-1; continue;
+    }
+    if (i === iAge){
+      const v = newVar('age', labels[i]+' (tramos)', 'single');
+      v.ages = rows.map(r => { const x = parseFloat(String(r[i]??'').replace(',','.')); return isFinite(x) ? x : null; });
+      const grp = a => a==null ? [] : a < 18 ? ['Menos de 18'] : a < 30 ? ['18 a 29'] : a < 60 ? ['30 a 59'] : ['60 y más'];
+      finalize(v, v.ages.map(grp), ['Menos de 18','18 a 29','30 a 59','60 y más']);
+      vars.push(v); continue;
+    }
+    const vals = rows.map(r => r[i]).filter(x => x != null).map(String);
+    if (vals.some(s => /,\s*\d+\s*\)/.test(s))) vars.push(makeMultiText(i, labels[i], rows));
+    else vars.push(finalize(newVar('c'+i, labels[i], 'single'), rows.map(r => r[i]==null ? [] : [String(r[i])])));
+  }
+  vars.forEach(v => v.profile = /encuestador|^zona|dia de encuesta|genero|sexo|\bedad\b|estudios|ocupacional/.test(norm(v.label.replace(/^\d+\.\s*/,''))));
+  return {vars, grids};
+}
+
+function makeMultiText(i, label, rows){
+  const split = s => s.split(/,\s*(?=\d+\s*\))/).map(x => x.trim()).filter(Boolean);
+  const canonByCode = {};
+  rows.forEach(r => { if (r[i]==null) return; split(String(r[i])).forEach(p => { const c = codeOf(p);
+    if (c != null && (!canonByCode[c] || p.length < canonByCode[c].length)) canonByCode[c] = p; }); });
+  const raws = rows.map(r => {
+    if (r[i]==null) return [];
+    const out = [];
+    split(String(r[i])).forEach(p => {
+      const c = codeOf(p);
+      if (c != null){ const base = canonByCode[c]; out.push(base);
+        const rest = p.slice(base.length).replace(/^\s*,\s*/,''); if (rest) rest.split(/\s*,\s*/).forEach(x => x && out.push(x)); }
+      else p.split(/\s*,\s*/).forEach(x => x && out.push(x));
+    });
+    return out;
+  });
+  return finalize(newVar('c'+i, label, 'multi'), raws);
+}
+
+/* ================= Valores con / sin agrupar ================= */
+const GROUPS = [
+  {key:'g_pos', label:'Buena / Muy buena', score:1.5},
+  {key:'g_mid', label:'Regular',           score:0},
+  {key:'g_neg', label:'Mala / Muy mala',   score:-1.5},
+  {key:'g_ns',  label:'NS / NC',           score:'ns'},
+];
+const grp = v => S.grouped && v.scale;
+const gKey = c => c.score==='ns' ? 'g_ns' : c.score >= 1 ? 'g_pos' : c.score <= -1 ? 'g_neg' : 'g_mid';
+function vals(v, r){ const a = v.raw[r]; return grp(v) ? [...new Set(a.map(k => gKey(v.byKey[k])))] : a; }
+function catsOf(v){ if (!grp(v)) return v.cats; const present = new Set(v.cats.map(gKey)); return GROUPS.filter(g => present.has(g.key)); }
+function colorsFor(v, cats){
+  const isScale = v.scale;
+  const main = cats.filter(c => !(c.score==='ns' || isNS(c.key)));
+  return cats.map(c => {
+    if (c.score==='ns' || isNS(c.key)) return NSC;
+    if (isScale) return DIV[String(c.score)] || DIV['0'];
+    const ix = main.indexOf(c);
+    if (main.length > PAL.length && ix >= PAL.length-1) return OTHER;
+    return PAL[ix];
+  });
+}
+function ordColors(cats){
+  const main = cats.filter(c => !isNS(c.key));
+  return cats.map(c => isNS(c.key) ? NSC : ORD[Math.min(main.indexOf(c), ORD.length-1)]);
+}
+function activeRows(){
+  const out = [];
+  for (let r = 0; r < S.n; r++){
+    let ok = true;
+    for (const [vid,key] of Object.entries(S.filters)){ if (!key) continue; if (!vals(S.byId[vid], r).includes(key)){ ok=false; break; } }
+    if (ok) out.push(r);
+  }
+  return out;
+}
+function dist(v, rows){
+  const cats = catsOf(v), cnt = Object.fromEntries(cats.map(c => [c.key,0]));
+  let n = 0;
+  rows.forEach(r => { const a = vals(v,r); if (a.length) n++; a.forEach(k => { if (k in cnt) cnt[k]++; }); });
+  return { cats, cnt, n, miss: rows.length - n };
+}
+
+/* ================= Carga (JSONP de gviz: funciona abriendo el archivo local) ================= */
+let timer = null;
+function loadSheet(){
+  $('#status').textContent = 'Cargando datos…';
+  const cb = 'gv_' + Date.now(); let done = false;
+  const s = document.createElement('script');
+  const fail = msg => { if (done) return; done = true; delete window[cb]; s.remove(); showErr(msg); };
+  const t = setTimeout(() => fail('La planilla no respondió. Revisá la conexión, o que esté compartida como "Cualquier persona con el enlace puede ver".'), 20000);
+  window[cb] = resp => {
+    if (done) return; done = true; clearTimeout(t); delete window[cb]; s.remove();
+    if (resp.status === 'error'){ showErr('Google Sheets devolvió un error: ' + (resp.errors||[]).map(e => e.detailed_message||e.message).join('; ')); return; }
+    try { ingest(resp.table); } catch(e){ console.error(e); showErr('No se pudieron procesar los datos: ' + e.message); }
+  };
+  s.onerror = () => { clearTimeout(t); fail('No se pudo acceder a la planilla. Tiene que estar compartida como "Cualquier persona con el enlace puede ver".'); };
+  s.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?${SHEET_GID ? 'gid='+SHEET_GID+'&' : ''}headers=1&tqx=out:json;responseHandler:${cb}&_=${Date.now()}`;
+  document.body.appendChild(s);
+}
+function showErr(m){ $('#msg').innerHTML = `<div class="msg err">${esc(m)}</div>`; $('#status').textContent = 'Error al cargar'; }
+function parseGvDate(v){ const m = String(v??'').match(/^Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+),(\d+))?\)$/); return m ? new Date(+m[1],+m[2],+m[3],+(m[4]||0),+(m[5]||0),+(m[6]||0)) : null; }
+
+function ingest(t){
+  const labels = t.cols.map(c => (c.label||'').replace(/\s+/g,' ').trim());
+  const types = t.cols.map(c => c.type);
+  const iTs = labels.findIndex(l => /marca temporal|timestamp/i.test(l));
+  let lastTs = null;
+  const rows = [];
+  (t.rows||[]).forEach(r => {
+    const cells = labels.map((_,i) => {
+      const c = r.c && r.c[i];
+      if (!c || c.v == null || c.v === '') return null;
+      if (/date|time/.test(types[i])) return c.f ?? String(c.v);
+      if (types[i] === 'number') return c.v;
+      const s = String(c.v).trim(); return s || null;
+    });
+    if (!cells.some((x,i) => x != null && i !== iTs)) return;
+    if (iTs >= 0 && r.c && r.c[iTs]){ const d = parseGvDate(r.c[iTs].v); if (d && (!lastTs || d > lastTs)) lastTs = d; }
+    rows.push(cells);
+  });
+  const prevFilters = S.filters;
+  const {vars, grids} = buildVars(labels, types, rows);
+  Object.assign(S, { vars, grids, byId: Object.fromEntries(vars.map(v => [v.id,v])), n: rows.length, lastTs, loadedAt: new Date() });
+  // conservar filtros y cruce si siguen existiendo
+  S.filters = {};
+  for (const [k,val] of Object.entries(prevFilters)) if (S.byId[k]) S.filters[k] = val;
+  if (!S.byId[S.xa]) S.xa = (vars.find(v => /situacion economica actual del pais/.test(norm(v.label))) || vars.find(v => !v.profile) || vars[0])?.id;
+  if (!S.byId[S.xb]) S.xb = (vars.find(v => /genero|sexo/.test(norm(v.label))) || vars[0])?.id;
+  $('#msg').innerHTML = rows.length ? '' : '<div class="msg info">La planilla todavía no tiene respuestas.</div>';
+  const f = d => d.toLocaleString('es-AR',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
+  $('#status').textContent = `${rows.length} respuestas` + (lastTs ? ` · última cargada ${f(lastTs)}` : '') + ` · actualizado ${S.loadedAt.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}`;
+  render();
+}
+
+/* ================= Filtros ================= */
+function renderFilters(){
+  const prof = S.vars.filter(v => v.profile && v.kind==='single' && /encuestador|zona|dia de encuesta|genero|sexo|edad/.test(norm(v.label)));
+  const sel = (v, short) => {
+    const cats = catsOf(v), cur = S.filters[v.id] || '';
+    return `<label>${esc(short)} <select data-f="${v.id}"><option value="">Todos</option>${cats.map(c => `<option value="${esc(c.key)}" ${c.key===cur?'selected':''}>${esc(c.label)}</option>`).join('')}</select></label>`;
+  };
+  const shortName = v => { const l = norm(v.label);
+    return /encuestador/.test(l)?'Encuestador':/zona/.test(l)?'Zona':/dia de/.test(l)?'Día':/genero|sexo/.test(l)?'Género':/edad/.test(l)?'Edad':v.label; };
+  let h = prof.map(v => sel(v, shortName(v))).join('');
+  // filtro libre por cualquier pregunta
+  const profIds = new Set(prof.map(v => v.id));
+  const extra = Object.keys(S.filters).find(k => !profIds.has(k) && S.filters[k]) || S._gfVar || '';
+  h += `<label>Otra pregunta <select id="gfv"><option value="">—</option>${S.vars.filter(v => !profIds.has(v.id)).map(v => `<option value="${v.id}" ${v.id===extra?'selected':''}>${esc(trim(v.label,60))}</option>`).join('')}</select></label>`;
+  if (extra && S.byId[extra]){ const v = S.byId[extra], cur = S.filters[extra]||'';
+    h += `<label>= <select data-f="${extra}"><option value="">Todas</option>${catsOf(v).map(c => `<option value="${esc(c.key)}" ${c.key===cur?'selected':''}>${esc(c.label)}</option>`).join('')}</select></label>`; }
+  $('#filters').innerHTML = h;
+  $('#clear').hidden = !Object.values(S.filters).some(Boolean);
+}
+const trim = (s,n) => s.length > n ? s.slice(0,n-1)+'…' : s;
+
+/* ================= Render: resultados ================= */
+function barsCard(v, rows){
+  const d = dist(v, rows);
+  const cols = v.scale ? colorsFor(v, d.cats) : d.cats.map(c => isNS(c.key) || c.score==='ns' ? NSC : 'var(--accent)');
+  const pcts = d.cats.map(c => d.n ? d.cnt[c.key]/d.n : 0);
+  const max = Math.max(...pcts, .0001);
+  let meta = `n = ${d.n}` + (d.miss ? ` · sin respuesta ${d.miss}` : '') + (v.kind==='multi' ? ' · respuesta múltiple (suma más de 100%)' : '');
+  if (v.ages){ const a = rows.map(r => v.ages[r]).filter(x => x!=null); if (a.length) meta += ` · promedio ${(a.reduce((s,x)=>s+x,0)/a.length).toFixed(1).replace('.',',')} años`; }
+  const body = d.cats.map((c,i) => {
+    const tip = `${c.label}\n${pctTxt(pcts[i],1)} · ${d.cnt[c.key]} de ${d.n}`;
+    return `<div class="br" data-tip="${esc(tip)}"><span class="bl">${esc(c.label)}</span><span class="bt"><i style="width:${(pcts[i]/max*100).toFixed(1)}%;background:${cols[i]}"></i></span><span class="bv">${pctTxt(pcts[i])}</span><span class="bn">${d.cnt[c.key]}</span></div>`;
+  }).join('');
+  return `<div class="card"><div class="hd"><h3>${esc(v.label)}</h3><button class="xbtn" data-x="${v.id}" title="Ver esta pregunta cruzada con otra">Cruzar ›</button></div>
+    <div class="meta">${meta}${d.n && d.n < LOW_N ? ' · <span title="Con pocos casos los porcentajes son muy inestables">n chico</span>' : ''}</div>${d.n ? body : '<div class="small">Sin respuestas con los filtros actuales.</div>'}</div>`;
+}
+function gridCard(g, rows){
+  // categorías unión de todos los ítems
+  const seen = new Map();
+  g.items.forEach(v => catsOf(v).forEach(c => { if (!seen.has(c.key)) seen.set(c.key, {...c}); }));
+  const cats = orderCats([...seen.values()].map(c => ({...c, n: c.n||0})));
+  const isScale = g.items.every(v => v.scale);
+  const cols = isScale ? colorsFor({scale:true}, cats) : ordColors(cats);
+  const legend = cats.map((c,i) => `<span><b style="background:${cols[i]}"></b>${esc(c.label)}</span>`).join('');
+  const body = g.items.map(v => {
+    const d = dist(v, rows);
+    const segs = cats.map((c,i) => {
+      const n = d.cnt[c.key]||0; if (!n) return '';
+      const p = n/d.n;
+      return `<i style="flex:${p};background:${cols[i]};color:${inkOn(cols[i])}" data-tip="${esc(`${v.itemLabel}\n${c.label}: ${pctTxt(p,1)} (${n} de ${d.n})`)}">${p >= .1 ? pctTxt(p) : ''}</i>`;
+    }).join('');
+    return `<div class="srow"><span>${esc(v.itemLabel)} <button class="xbtn" data-x="${v.id}" style="padding:0 4px;border:0;background:none">›</button></span><div class="stk">${segs || ''}</div><span class="n">${d.n}</span></div>`;
+  }).join('');
+  const n = Math.max(0, ...g.items.map(v => dist(v, rows).n));
+  return `<div class="card wide"><div class="hd"><h3>${esc(g.label)}</h3></div><div class="meta">n = ${n} · cada barra suma 100% de quienes respondieron ese ítem</div><div class="legend">${legend}</div>${body}</div>`;
+}
+
+const KPIS = [
+  { lbl:'Ven mala o muy mala la economía del país', re:/situacion economica actual del pais/, ok:c => typeof c.score==='number' && c.score <= -1 },
+  { lbl:'Su ingreso no cubre los gastos del hogar', re:/ingreso.*alcanza/, ok:c => /nocubr/.test(c.key) || c.code===3 },
+  { lbl:'Compra menos que hace 6 meses', re:/comparado con hace/, ok:c => /^\d*menos/.test(c.key) },
+  { lbl:'Tiene deudas', re:/tenes deudas.*si \/ no/, ok:c => c.key==='si' },
+  { lbl:'No es buen momento para un gasto importante', re:/buen momento/, ok:c => /noes/.test(c.key) },
+  { lbl:'Compra por internet habitualmente', re:/compras por internet habitualmente/, ok:c => /^\d*si$/.test(c.key) },
+];
+function kpis(rows){
+  let h = `<div class="kpi"><div class="lbl">Encuestas${Object.values(S.filters).some(Boolean)?' (con filtros)':''}</div><div class="val">${rows.length}</div><div class="n">de ${S.n} cargadas</div></div>`;
+  KPIS.forEach(k => {
+    const v = S.vars.find(v => k.re.test(norm(v.label))); if (!v) return;
+    let n = 0, y = 0;
+    rows.forEach(r => { const a = v.raw[r]; if (!a.length) return; n++; if (a.some(key => k.ok(v.byKey[key]))) y++; });
+    h += `<div class="kpi" data-tip="${esc(v.label)}"><div class="lbl">${esc(k.lbl)}</div><div class="val">${n ? pctTxt(y/n) : '–'}</div><div class="n">${y} de ${n}</div></div>`;
+  });
+  return `<div class="kpis">${h}</div>`;
+}
+
+function renderResults(rows){
+  const done = new Set();
+  const block = v => {
+    if (v.grid){ if (done.has(v.grid.id)) return ''; done.add(v.grid.id); return gridCard(v.grid, rows); }
+    return barsCard(v, rows);
+  };
+  const prof = S.vars.filter(v => v.profile), rest = S.vars.filter(v => !v.profile);
+  $('#pane-res').innerHTML = kpis(rows) +
+    `<h2 class="sec">Perfil de la muestra</h2><div class="grid">${prof.map(block).join('')}</div>` +
+    `<h2 class="sec">Preguntas</h2><div class="grid">${rest.map(block).join('')}</div>`;
+}
+
+/* ================= Render: cruces ================= */
+function varOptions(cur){
+  const opt = v => `<option value="${v.id}" ${v.id===cur?'selected':''}>${esc(trim(v.label,90))}</option>`;
+  return `<optgroup label="Perfil">${S.vars.filter(v=>v.profile).map(opt).join('')}</optgroup><optgroup label="Preguntas">${S.vars.filter(v=>!v.profile).map(opt).join('')}</optgroup>`;
+}
+function crosstab(A, B, rows){
+  const ac = catsOf(A), bc = catsOf(B);
+  const cnt = ac.map(() => bc.map(() => 0)), aTot = ac.map(() => 0), bBase = bc.map(() => 0), aBase = ac.map(() => 0);
+  const ai = Object.fromEntries(ac.map((c,i) => [c.key,i])), bi = Object.fromEntries(bc.map((c,i) => [c.key,i]));
+  let N = 0;
+  rows.forEach(r => {
+    const a = vals(A,r), b = vals(B,r); if (!a.length || !b.length) return;
+    N++;
+    b.forEach(k => bBase[bi[k]]++);
+    a.forEach(k => { aTot[ai[k]]++; aBase[ai[k]]++; b.forEach(kb => cnt[ai[k]][bi[kb]]++); });
+  });
+  return { ac, bc, cnt, aTot, bBase, aBase, N };
+}
+function gammaLn(x){ const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.1208650973866179e-2,-.5395239384953e-5];
+  let y=x, t=x+5.5; t-=(x+.5)*Math.log(t); let s=1.000000000190015; for (const ci of c) s+=ci/++y; return -t+Math.log(2.5066282746310005*s/x); }
+function gammaQ(a, x){
+  if (x <= 0) return 1;
+  if (x < a+1){ let sum=1/a, del=sum, ap=a; for (let n=0;n<300;n++){ ap++; del*=x/ap; sum+=del; if (Math.abs(del)<Math.abs(sum)*1e-12) break; }
+    return 1 - sum*Math.exp(-x+a*Math.log(x)-gammaLn(a)); }
+  let b=x+1-a, c=1e30, d=1/b, h=d;
+  for (let i=1;i<300;i++){ const an=-i*(i-a); b+=2; d=an*d+b; if (Math.abs(d)<1e-30) d=1e-30; c=b+an/c; if (Math.abs(c)<1e-30) c=1e-30; d=1/d; const del=d*c; h*=del; if (Math.abs(del-1)<1e-12) break; }
+  return Math.exp(-x+a*Math.log(x)-gammaLn(a))*h;
+}
+function chi2(X){
+  // excluir NS/NC y filas/columnas vacías
+  const ri = X.ac.map((c,i)=>i).filter(i => !isNS(X.ac[i].key) && X.ac[i].score!=='ns' && X.cnt[i].some(Boolean));
+  const ci = X.bc.map((c,j)=>j).filter(j => !isNS(X.bc[j].key) && X.bc[j].score!=='ns' && ri.some(i => X.cnt[i][j]));
+  if (ri.length < 2 || ci.length < 2) return null;
+  const rs = ri.map(i => ci.reduce((s,j) => s+X.cnt[i][j],0)), cs = ci.map(j => ri.reduce((s,i) => s+X.cnt[i][j],0));
+  const N = rs.reduce((a,b)=>a+b,0);
+  let x = 0, small = 0; const res = {};
+  ri.forEach((i,ii) => ci.forEach((j,jj) => {
+    const E = rs[ii]*cs[jj]/N, o = X.cnt[i][j];
+    x += (o-E)**2/E; if (E < 5) small++;
+    res[i+'_'+j] = (o-E)/Math.sqrt(E*(1-rs[ii]/N)*(1-cs[jj]/N));
+  }));
+  const df = (ri.length-1)*(ci.length-1);
+  return { x, df, p: gammaQ(df/2, x/2), small: small/(ri.length*ci.length), N, res };
+}
+
+function renderCross(rows){
+  const A = S.byId[S.xa], B = S.byId[S.xb];
+  if (!A || !B){ $('#pane-x').innerHTML = ''; return; }
+  const X = crosstab(A, B, rows);
+  const test = (A.kind==='single' && B.kind==='single' && A !== B) ? chi2(X) : null;
+  const showSig = test && test.small <= .2 && test.N >= 20;
+  const pv = (i,j) => {
+    const n = X.cnt[i][j];
+    if (S.pct==='n') return {v:n, txt:String(n)};
+    const base = S.pct==='col' ? X.bBase[j] : S.pct==='row' ? X.aBase[i] : X.N;
+    const p = base ? n/base : NaN; return {v:p, txt:pctTxt(p)};
+  };
+  const maxV = Math.max(.0001, ...X.ac.flatMap((c,i) => X.bc.map((d,j) => pv(i,j).v)).filter(isFinite));
+  const cell = (val, n, extra='', tip='') => {
+    const a = isFinite(val.v) ? Math.min(1, val.v/maxV) : 0;
+    const hi = a > .55;
+    return `<td class="${extra}${hi?' hi':''}" style="background:rgba(var(--seq),${(a*.85).toFixed(2)});${hi?'color:#fff':''}" data-tip="${esc(tip)}">${val.txt}${S.pct!=='n'?`<span class="c">${n}</span>`:''}</td>`;
+  };
+  const totCol = i => { const n = X.aTot[i]; if (S.pct==='n') return {v:n,txt:String(n)};
+    const p = S.pct==='row' ? (X.aBase[i] ? 1 : NaN) : X.N ? n/X.N : NaN; return {v:p, txt:pctTxt(p)}; };
+
+  let th = `<tr><th class="l">${esc(trim(A.label,70))}<br><span style="font-weight:400">por ${esc(trim(B.label,70))}</span></th>` +
+    X.bc.map((c,j) => `<th class="${X.bBase[j]<LOW_N?'lown':''}">${esc(c.label)}</th>`).join('') + `<th class="tc">Total</th></tr>`;
+  let tb = X.ac.map((c,i) => `<tr><td class="l">${esc(c.label)}</td>` + X.bc.map((d,j) => {
+      const r = showSig ? test.res[i+'_'+j] : null;
+      const sig = r==null ? '' : r > 1.96 ? '<span class="sig up" title="Significativamente mayor que el promedio">▲</span>' : r < -1.96 ? '<span class="sig down" title="Significativamente menor que el promedio">▼</span>' : '';
+      const v = pv(i,j);
+      const tip = `${c.label} · ${d.label}\n${X.cnt[i][j]} casos\n% de columna: ${pctTxt(X.bBase[j]?X.cnt[i][j]/X.bBase[j]:NaN,1)}\n% de fila: ${pctTxt(X.aBase[i]?X.cnt[i][j]/X.aBase[i]:NaN,1)}`;
+      return cell({v:v.v, txt:v.txt+sig}, X.cnt[i][j], X.bBase[j]<LOW_N?'lown':'', tip);
+    }).join('') + cell(totCol(i), X.aTot[i], 'tc', `${c.label} · Total\n${X.aTot[i]} de ${X.N}`) + `</tr>`).join('');
+  tb += `<tr class="base"><td class="l">Base (n)</td>${X.bc.map((d,j) => `<td>${X.bBase[j]}</td>`).join('')}<td class="tc">${X.N}</td></tr>`;
+
+  let testTxt = '';
+  if (A === B) testTxt = '<span class="small">Elegí dos preguntas distintas.</span>';
+  else if (!test) testTxt = (A.kind==='multi'||B.kind==='multi') ? '<span class="small">Respuesta múltiple: los porcentajes pueden sumar más de 100% y no se calcula test χ².</span>' : '<span class="small">No hay suficientes categorías con respuestas para el test.</span>';
+  else {
+    const p = test.p, sig = p < .05;
+    testTxt = `<b>Test χ²:</b> ${sig ? 'la diferencia entre grupos es <b>estadísticamente significativa</b>' : 'la diferencia entre grupos <b>no es estadísticamente significativa</b>'} (χ² = ${test.x.toFixed(2).replace('.',',')}, gl = ${test.df}, p = ${p < .001 ? '&lt; 0,001' : p.toFixed(3).replace('.',',')}; sin NS/NC).`;
+    if (!showSig) testTxt += `<div class="msg warn" style="margin-top:8px">Pocos casos para este cruce (${Math.round(test.small*100)}% de las celdas con frecuencia esperada &lt; 5${test.N<20?`, n = ${test.N}`:''}): tomá el resultado como orientativo. Activar “Agrupar escalas” suele ayudar.</div>`;
+    else testTxt += ` <span class="small">▲▼ celdas significativamente por encima / por debajo de lo esperado (residuo ajustado, 95%).</span>`;
+  }
+
+  // gráfico apilado: composición de A dentro de cada grupo de B
+  let chart = '';
+  if (A.kind==='single' && X.N){
+    const cols = colorsFor(A, X.ac);
+    const legend = X.ac.map((c,i) => `<span><b style="background:${cols[i]}"></b>${esc(c.label)}</span>`).join('');
+    const row = (label, getN, base, cls='') => {
+      const segs = X.ac.map((c,i) => { const n = getN(i); if (!n || !base) return ''; const p = n/base;
+        return `<i style="flex:${p};background:${cols[i]};color:${inkOn(cols[i].startsWith('#')?cols[i]:'#888888')}" data-tip="${esc(`${label}\n${c.label}: ${pctTxt(p,1)} (${n} de ${base})`)}">${p>=.1?pctTxt(p):''}</i>`; }).join('');
+      return `<div class="srow ${cls}"><span class="${base<LOW_N?'lown':''}">${esc(label)}</span><div class="stk">${segs}</div><span class="n">${base}</span></div>`;
+    };
+    chart = `<div class="card" style="margin-top:14px"><h3>${esc(trim(A.label,90))}</h3><div class="meta">Distribución dentro de cada grupo de: ${esc(trim(B.label,90))}${B.kind==='multi'?' (un caso puede estar en varios grupos)':''}</div>
+      <div class="legend">${legend}</div>
+      ${X.bc.map((d,j) => row(d.label, i => X.cnt[i][j], X.bBase[j])).join('')}
+      ${row('Total', i => X.aTot[i], X.N, 'tot')}</div>`;
+  }
+
+  $('#pane-x').innerHTML = `<div class="card">
+    <div class="ctrl">
+      <label>Pregunta (filas)<select id="xa">${varOptions(S.xa)}</select></label>
+      <button id="swap" title="Intercambiar filas y columnas">⇄</button>
+      <label>Abrir por (columnas)<select id="xb">${varOptions(S.xb)}</select></label>
+      <label>Mostrar<select id="pct">
+        <option value="col" ${S.pct==='col'?'selected':''}>% de columna</option>
+        <option value="row" ${S.pct==='row'?'selected':''}>% de fila</option>
+        <option value="tot" ${S.pct==='tot'?'selected':''}>% del total</option>
+        <option value="n" ${S.pct==='n'?'selected':''}>Casos</option></select></label>
+      <button id="csv">Descargar CSV</button>
+    </div>
+    ${X.N ? `<div class="tw"><table class="xt"><thead>${th}</thead><tbody>${tb}</tbody></table></div>
+    <div class="test">${testTxt}</div>
+    <div class="small">Se incluyen ${X.N} casos con respuesta en ambas preguntas. Columnas en gris: menos de ${LOW_N} casos.</div>` : '<div class="small">No hay casos con respuesta en ambas preguntas con los filtros actuales.</div>'}
+  </div>${chart}`;
+  S._lastX = {X, A, B, pv};
+}
+function downloadCSV(){
+  const {X, A, B, pv} = S._lastX || {}; if (!X) return;
+  const q = s => `"${String(s).replace(/"/g,'""')}"`;
+  const lines = [[q(A.label+' / '+B.label), ...X.bc.map(c => q(c.label)), q('Total')].join(';')];
+  X.ac.forEach((c,i) => lines.push([q(c.label), ...X.bc.map((d,j) => { const v = pv(i,j).v; return S.pct==='n' ? v : isFinite(v) ? (v*100).toFixed(1).replace('.',',') : ''; }),
+    S.pct==='n' ? X.aTot[i] : X.N ? (X.aTot[i]/X.N*100).toFixed(1).replace('.',',') : ''].join(';')));
+  lines.push([q('Base (n)'), ...X.bBase, X.N].join(';'));
+  const blob = new Blob(['﻿'+lines.join('\r\n')], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'cruce.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/* ================= Render general y eventos ================= */
+function render(){
+  if (!S.vars.length) return;
+  renderFilters();
+  const rows = activeRows();
+  $('#fcount').textContent = Object.values(S.filters).some(Boolean) ? `${rows.length} de ${S.n} encuestas con los filtros` : '';
+  if (S.tab==='res') renderResults(rows); else renderCross(rows);
+  $('#pane-res').hidden = S.tab!=='res'; $('#pane-x').hidden = S.tab!=='x';
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab===S.tab));
+}
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.f){ S.filters[t.dataset.f] = t.value; render(); }
+  else if (t.id==='gfv'){ Object.keys(S.filters).forEach(k => { if (!S.byId[k]?.profile) delete S.filters[k]; }); S._gfVar = t.value; render(); }
+  else if (t.id==='grouped'){ S.grouped = t.checked; Object.keys(S.filters).forEach(k => { if (S.byId[k]?.scale) delete S.filters[k]; }); render(); }
+  else if (t.id==='xa'){ S.xa = t.value; render(); }
+  else if (t.id==='xb'){ S.xb = t.value; render(); }
+  else if (t.id==='pct'){ S.pct = t.value; render(); }
+  else if (t.id==='auto') setAuto();
+});
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.tab){ S.tab = t.dataset.tab; render(); }
+  else if (t.dataset.x){ S.xa = t.dataset.x; S.tab = 'x'; render(); scrollTo({top:0}); }
+  else if (t.id==='swap'){ [S.xa, S.xb] = [S.xb, S.xa]; render(); }
+  else if (t.id==='csv') downloadCSV();
+  else if (t.id==='clear'){ S.filters = {}; S._gfVar = ''; render(); }
+  else if (t.id==='reload') loadSheet();
+});
+// tooltip
+const tip = $('#tip');
+document.addEventListener('mouseover', e => { const t = e.target.closest('[data-tip]'); if (!t || !t.dataset.tip){ tip.hidden = true; return; } tip.textContent = t.dataset.tip; tip.hidden = false; });
+document.addEventListener('mousemove', e => { if (tip.hidden) return;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = e.clientX + 14, y = e.clientY + 14;
+  if (x + w > innerWidth - 8) x = e.clientX - w - 14;
+  if (y + h > innerHeight - 8) y = e.clientY - h - 14;
+  tip.style.left = Math.max(4,x)+'px'; tip.style.top = Math.max(4,y)+'px'; });
+/* Fondo claro / oscuro (se recuerda en este navegador) */
+const THEME_LBL = { auto:'◐ Automático', light:'☀ Claro', dark:'☾ Oscuro' };
+const currentTheme = () => document.documentElement.dataset.theme || 'auto';
+function setTheme(t){
+  if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
+  $('#theme').textContent = THEME_LBL[t];
+  try { localStorage.setItem('tablero-tema', t); } catch(e){}
+  applyPalette(); render();
+}
+$('#theme').addEventListener('click', () => setTheme({auto:'light', light:'dark', dark:'auto'}[currentTheme()]));
+OS_DARK.addEventListener?.('change', () => { applyPalette(); render(); });
+try { const t = localStorage.getItem('tablero-tema'); setTheme(THEME_LBL[t] ? t : 'auto'); } catch(e){ setTheme('auto'); }
+function setAuto(){ clearInterval(timer); if ($('#auto').checked) timer = setInterval(loadSheet, AUTO_MS); }
+setAuto();
+loadSheet();
+</script>
+</body>
+</html>
